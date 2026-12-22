@@ -1,0 +1,7 @@
+// Decifra le pagine nel browser di chi ha il link.
+const B=new URL('v/',registration.scope).pathname,F=new URL('f/',registration.scope).pathname;let stato=null;
+addEventListener('install',()=>skipWaiting());addEventListener('activate',e=>e.waitUntil(clients.claim()));
+const apri=async(k,n,o)=>{const r=await fetch(F+n,o);if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))};
+const carica=async()=>{const t=await(await(await caches.open('anteprima')).match('chiave')).text(),s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));const k=await crypto.subtle.importKey('raw',Uint8Array.from(s,c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);return{k,i:JSON.parse(new TextDecoder().decode(await apri(k,'m',{cache:'no-cache'})))}};
+const dai=async p=>{if(!p||p.endsWith('/'))p+='index.html';try{if(p==='index.html'||!stato)stato=carica();const{k,i}=await stato;if(!i[p])return new Response('Non c\u2019\u00e8.',{status:404});return new Response(await apri(k,i[p][0]),{headers:{'Content-Type':i[p][1],'Cache-Control':'private, max-age=600'}})}catch(e){stato=null;return new Response('<meta charset=utf-8><p style="font:18px Helvetica;padding:40px">Questa anteprima si apre solo dal link completo.',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})}};
+addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin===location.origin&&u.pathname.startsWith(B)&&e.request.method==='GET')e.respondWith(dai(decodeURIComponent(u.pathname.slice(B.length))))});

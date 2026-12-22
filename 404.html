@@ -1,0 +1,7 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Anteprima</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:18px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#171314;background:#fff}p{padding:32px;max-width:32em;text-align:center}</style></head><body><p id="p">Un attimo.</p><script>
+(async()=>{const d=t=>document.getElementById('p').textContent=t,R='/anteprima-cc4c17e0/';
+try{if(!('serviceWorker'in navigator)||!window.caches)return d('Apri questo link in Safari o in Chrome, non in una finestra privata.');
+const c=await caches.open('anteprima'),k=location.hash.slice(1);if(k.length>40)await c.put('chiave',new Response(k));else if(!await c.match('chiave'))return d('Questa anteprima si apre solo dal link completo.');
+await navigator.serviceWorker.register(R+'sw.js',{scope:R,updateViaCache:'none'});await navigator.serviceWorker.ready;
+if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener('controllerchange',r,{once:true});setTimeout(r,4000)});location.replace(R+'v/index.html')}catch(e){d('Non si apre qui. Prova con Safari o con Chrome.')}})();
+</script></body></html>
